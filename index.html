@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài giảng HĐTN, HN 11 – Kết nối tri thức</title>
+<style>
+  :root { --chinh:#0d47a1; --phu2:#1976d2; --nen:#f3f6fa; --chu:#1f2933; --mo:#62707f; --vien:#e3e9f0; --xanh:#1b7a3a; --cam:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",Roboto,Arial,sans-serif; background:var(--nen); color:var(--chu); line-height:1.5; }
+  header { background:linear-gradient(135deg,var(--chinh),var(--phu2)); color:#fff; padding:26px 16px 0; text-align:center; }
+  header h1 { margin:0 0 4px; font-size:1.55rem; letter-spacing:.3px; }
+  header .sach { margin:0 0 10px; opacity:.92; min-height:1.5em; }
+  header .gv { display:inline-block; background:rgba(255,255,255,.16); padding:4px 12px; border-radius:20px; font-size:.9rem; }
+  .tabs { display:flex; justify-content:center; gap:6px; margin-top:18px; flex-wrap:wrap; }
+  .tabs button { border:0; background:rgba(255,255,255,.18); color:#fff; padding:10px 18px; border-radius:12px 12px 0 0; font-size:1rem; font-weight:600; cursor:pointer; }
+  .tabs button.chon { background:var(--nen); color:var(--chinh); }
+  main { max-width:880px; margin:0 auto; padding:16px; }
+  .tim { width:100%; padding:12px 14px; font-size:1rem; border:1px solid #cfd8e3; border-radius:10px; margin:6px 0 16px; background:#fff; }
+  .hk { margin:22px 4px 8px; font-size:.85rem; font-weight:700; color:var(--mo); text-transform:uppercase; letter-spacing:1px; }
+  details { background:#fff; border-radius:12px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.07); overflow:hidden; }
+  summary { cursor:pointer; padding:14px 16px; font-weight:600; list-style:none; display:flex; gap:10px; align-items:center; }
+  summary::-webkit-details-marker { display:none; }
+  summary .so { flex:none; min-width:30px; height:30px; padding:0 4px; border-radius:8px; background:#e8f0fb; color:var(--chinh); display:grid; place-items:center; font-weight:700; }
+  summary .ten { flex:1; }
+  summary .dem { font-size:.8rem; color:var(--mo); font-weight:500; }
+  ul { list-style:none; margin:0; padding:0 0 6px; }
+  li > a, li > span { display:flex; justify-content:space-between; gap:8px; padding:11px 16px 11px 56px; border-top:1px solid var(--vien); text-decoration:none; color:var(--chu); }
+  li a:hover { background:#eaf2fd; color:var(--chinh); }
+  .nhan { flex:none; font-size:.75rem; padding:2px 8px; border-radius:10px; align-self:center; white-space:nowrap; }
+  li a .nhan { background:#e3f6e8; color:var(--xanh); }
+  li > span { color:#9aa5b1; }
+  li.ontap > a, li.ontap > span { font-style:italic; }
+  .tep { display:block; font-style:normal; font-size:.8rem; color:var(--mo); font-family:Consolas,monospace; }
+  .tep b { color:var(--cam); }
+  footer { text-align:center; color:var(--mo); font-size:.85rem; padding:18px 16px 32px; }
+  footer button { margin-top:10px; border:1px solid #cfd8e3; background:#fff; color:var(--mo); padding:6px 14px; border-radius:20px; cursor:pointer; font-size:.85rem; }
+
+  /* ===== Khu vực giáo viên ===== */
+  #gv { display:none; background:#fff; border:2px solid #ffcc80; border-radius:14px; padding:16px 18px; margin-bottom:18px; }
+  body.che-do-gv #gv { display:block; }
+  #gv h2 { margin:0 0 6px; font-size:1.15rem; color:var(--cam); }
+  #gv ol { margin:6px 0 10px; padding-left:22px; }
+  #gv ol li { margin:4px 0; }
+  .nut { display:inline-block; border:0; border-radius:10px; padding:10px 16px; font-size:.95rem; font-weight:600; cursor:pointer; text-decoration:none; margin:4px 6px 4px 0; }
+  .nut.xanh { background:var(--xanh); color:#fff; }
+  .nut.lam { background:var(--chinh); color:#fff; }
+  .nut.xam { background:#eef2f6; color:var(--chu); }
+  .nut.do { background:#fdecea; color:#b3261e; }
+  .tt { font-size:.75rem; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .tt.co { background:#e3f6e8; color:var(--xanh); }
+  .tt.chua { background:#eef2f6; color:var(--mo); }
+  .tt.sai { background:#fff1db; color:var(--cam); }
+  .sao { border:0; background:#eef2f6; border-radius:6px; font-size:.75rem; padding:2px 6px; cursor:pointer; margin-left:4px; }
+  #suaMuc { display:none; margin-top:14px; border-top:1px dashed #ffcc80; padding-top:12px; }
+  #suaMuc.mo { display:block; }
+  .khoi { border:1px solid var(--vien); border-radius:10px; padding:10px; margin:10px 0; background:#fafcff; }
+  .hang { display:flex; gap:6px; align-items:center; margin:5px 0; flex-wrap:wrap; }
+  .hang input[type=text] { padding:7px 9px; border:1px solid #cfd8e3; border-radius:7px; font-size:.9rem; }
+  .hang .r { flex:3 1 260px; }
+  .hang .f { flex:1 1 150px; font-family:Consolas,monospace; }
+  .hang .h { flex:0 1 110px; }
+  .hang button { border:0; background:#eef2f6; border-radius:7px; padding:6px 9px; cursor:pointer; }
+  .hang button.x { color:#b3261e; }
+  .goiy { font-size:.82rem; color:var(--mo); }
+  #thongbao { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#263238; color:#fff; padding:10px 16px; border-radius:10px; display:none; z-index:9; max-width:90%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BÀI GIẢNG E-LEARNING</h1>
+  <p class="sach" id="sach"></p>
+  <span class="gv">THPT Lệ Thủy · GV Nguyễn Mạnh Tùng</span>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main>
+  <section id="gv">
+    <h2>🧑‍🏫 Nạp bài giảng mới (chỉ giáo viên thấy)</h2>
+    <ol>
+      <li>Xem danh sách bên dưới: mỗi bài có sẵn <b>tên file</b> cần đặt (bấm 📋 để chép).</li>
+      <li>Đổi tên file bài giảng trên máy cho <b>đúng y</b> tên đó (ví dụ <code>bai15.html</code>).</li>
+      <li>Bấm nút xanh <b>“Mở trang nạp file”</b> → kéo file vào → bấm <b>Commit changes</b>.</li>
+      <li>Đợi 1–2 phút rồi tải lại trang này: bài tự chuyển sang <b>“Học ngay”</b>. Không cần sửa code.</li>
+    </ol>
+    <a class="nut xanh" id="nutNap" target="_blank" rel="noopener">⬆️ Mở trang nạp file (GitHub)</a>
+    <button class="nut xam" id="nutKiemTra">🔄 Kiểm tra lại</button>
+    <button class="nut lam" id="nutSua">✏️ Thêm/sửa tên bài, chủ đề, môn</button>
+    <button class="nut xam" id="nutThoat">Thoát chế độ GV</button>
+    <p class="goiy">Chữ <span class="tt sai">⚠️ Sai tên</span> nghĩa là file đã nạp nhưng tên bị thừa đuôi (ví dụ <code>bai12.html.html</code>). Bài vẫn mở được, nhưng nên nạp lại cho đúng tên.</p>
+
+    <div id="suaMuc">
+      <p class="goiy">Sửa trực tiếp trong các ô. Tên file: chữ thường, không dấu, không khoảng trắng, kết thúc bằng <code>.html</code>.
+        Sửa xong bấm <b>“Tải index.html mới”</b>, rồi nạp file <code>index.html</code> vừa tải lên GitHub (ghi đè file cũ).</p>
+      <div id="khungSua"></div>
+      <button class="nut xam" id="themMon">＋ Thêm môn</button>
+      <button class="nut xanh" id="taiIndex">💾 Tải index.html mới</button>
+      <button class="nut do" id="huySua">Bỏ thay đổi</button>
+    </div>
+  </section>
+
+  <input class="tim" id="tim" type="search" placeholder="🔍 Tìm chủ đề: ví dụ “cộng đồng”, “chủ đề 5”, “nghề”...">
+  <div id="danhsach"></div>
+</main>
+
+<footer>Bấm vào tên chương/chủ đề để mở danh sách, bấm tên bài để vào học.<br>Bài có nhãn “Học ngay” đã sẵn sàng.<br>
+  <button id="vaoGV">🧑‍🏫 Dành cho giáo viên</button>
+</footer>
+<div id="thongbao"></div>
+
+<script>
+/* Dữ liệu mục lục. Thầy KHÔNG cần sửa tay: dùng nút "Dành cho giáo viên" ở cuối trang.
+   Bài nào đã nạp đúng tên file sẽ tự hiện "Học ngay". */
+
+/* Tên kho GitHub (dùng cho nút nạp file khi mở ngoài GitHub Pages) */
+const KHO_MAC_DINH = "elearning-2627-hdtn-11";
+/*==MUC_LUC_BAT_DAU==*/
+const MON = [
+  {
+    "ma": "hdtn11",
+    "ten": "HĐTN, HN 11",
+    "sach": "Hoạt động trải nghiệm, hướng nghiệp 11 · Kết nối tri thức với cuộc sống",
+    "nhom": [
+      {
+        "hk": "",
+        "ten": "Các chủ đề hoạt động",
+        "bai": [
+          {
+            "ten": "Chủ đề 1. Xây dựng và phát triển nhà trường",
+            "file": "hdtn11-cd1.html"
+          },
+          {
+            "ten": "Chủ đề 2. Khám phá bản thân",
+            "file": "hdtn11-cd2.html"
+          },
+          {
+            "ten": "Chủ đề 3. Rèn luyện bản thân",
+            "file": "hdtn11-cd3.html"
+          },
+          {
+            "ten": "Chủ đề 4. Trách nhiệm với gia đình",
+            "file": "hdtn11-cd4.html"
+          },
+          {
+            "ten": "Chủ đề 5. Phát triển cộng đồng",
+            "file": "hdtn11-cd5.html"
+          },
+          {
+            "ten": "Chủ đề 6. Bảo tồn cảnh quan thiên nhiên",
+            "file": "hdtn11-cd6.html"
+          },
+          {
+            "ten": "Chủ đề 7. Bảo vệ môi trường",
+            "file": "hdtn11-cd7.html"
+          },
+          {
+            "ten": "Chủ đề 8. Các nhóm nghề cơ bản và yêu cầu của thị trường lao động",
+            "file": "hdtn11-cd8.html"
+          },
+          {
+            "ten": "Chủ đề 9. Rèn luyện phẩm chất, năng lực phù hợp với nhóm nghề lựa chọn",
+            "file": "hdtn11-cd9.html"
+          },
+          {
+            "ten": "Chủ đề 10. Xây dựng và thực hiện kế hoạch học tập theo định hướng ngành, nghề lựa chọn",
+            "file": "hdtn11-cd10.html"
+          }
+        ]
+      }
+    ]
+  }
+];
+/*==MUC_LUC_KET_THUC==*/
+
+/* ======================= PHẦN CHẠY (không cần sửa) ======================= */
+const $ = id => document.getElementById(id);
+const khung = $("danhsach");
+const trangThai = {};          // file -> { co: true/false, that: đường dẫn thật, sai: bool }
+let monChon = 0, cheDoGV = false, banSua = null;
+
+function boDau(s){ return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase(); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function bao(t){ const b=$("thongbao"); b.textContent=t; b.style.display="block"; clearTimeout(bao.t); bao.t=setTimeout(()=>b.style.display="none",3500); }
+
+/* Tên file chuẩn: chữ thường, không dấu, không khoảng trắng, đuôi .html */
+function chuanTen(f){
+  f = boDau(String(f||"").trim()).replace(/\\/g,"/").replace(/\s+/g,"-").replace(/[^a-z0-9._\/-]/g,"");
+  if (!f) return "";
+  f = f.replace(/(\.html?)+\.*(\.html?)*$/,"").replace(/[-._]+$/,"").replace(/^[-._\/]+/,"").replace(/-+/g,"-");
+  return f + ".html";
+}
+
+/* Địa chỉ trang nạp file trên GitHub (tự suy ra từ địa chỉ trang) */
+function diaChiNap(){
+  let chu = "manhtungoto5-star", kho = KHO_MAC_DINH;
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (m) { chu = m[1]; const p = location.pathname.split("/").filter(Boolean)[0]; if (p && !/\.html?$/.test(p)) kho = p; }
+  return `https://github.com/${chu}/${kho}/upload/main`;
+}
+
+/* Kiểm tra file đã nạp chưa (thử cả tên bị thừa đuôi như bai12.html.html) */
+async function coFile(url){
+  try { const r = await fetch(url, { method:"HEAD", cache:"no-store" }); return r.ok; }
+  catch(e){ return null; }   // null = không kiểm tra được (mở trực tiếp trên máy)
+}
+async function kiemTra(f){
+  if (!f) return { co:false };
+  const thu = [f, f + ".html", f + "..html", f.replace(/\.html$/,".htm")];
+  for (let i = 0; i < thu.length; i++) {
+    const kq = await coFile(thu[i]);
+    if (kq === null) return { co:true, that:f, khongRo:true };
+    if (kq) return { co:true, that:thu[i], sai:i>0 };
+  }
+  return { co:false };
+}
+async function kiemTraTatCa(){
+  const ds = [];
+  MON.forEach(m => m.nhom.forEach(n => n.bai.forEach(b => { if (b.file && !(b.file in trangThai)) ds.push(b.file); })));
+  trangThai.__dang = true; ve();
+  await Promise.all(ds.map(async f => { trangThai[f] = await kiemTra(f); }));
+  delete trangThai.__dang; ve();
+}
+
+function veTabs(){
+  $("tabs").style.display = MON.length > 1 ? "" : "none";
+  $("tabs").innerHTML = MON.map((m,i) => `<button class="${i===monChon?"chon":""}" data-i="${i}">${esc(m.ten)}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { monChon = +b.dataset.i; location.hash = MON[monChon].ma; ve(); });
+}
+
+function ve(){
+  veTabs();
+  const m = MON[monChon]; if (!m) return;
+  $("sach").textContent = m.sach || "";
+  const k = boDau($("tim").value.trim());
+  khung.innerHTML = "";
+  let hkTruoc = null;
+  m.nhom.forEach((c, i) => {
+    const loc = c.bai.filter(b => !k || boDau(b.ten).includes(k) || boDau(c.ten).includes(k) || boDau(b.file).includes(k));
+    if (!loc.length) return;
+    if (c.hk && c.hk !== hkTruoc) { const h = document.createElement("div"); h.className = "hk"; h.textContent = c.hk; khung.appendChild(h); }
+    hkTruoc = c.hk;
+    const soCo = c.bai.filter(b => (trangThai[b.file]||{}).co).length;
+    const d = document.createElement("details");
+    if (k || soCo || cheDoGV || m.nhom.length === 1) d.open = true;
+    const la = c.ten.match(/^Chương\s+([IVXLC]+)\.\s*/i);
+    const so = la ? la[1] : (c.ten.match(/^Chủ đề\s+(\d+)/i)||[])[1] || (i+1);
+    const tenNgan = c.ten.replace(/^Chương\s+[IVXLC]+\.\s*/i, "");
+    d.innerHTML =
+      `<summary><span class="so">${esc(so)}</span><span class="ten">${esc(tenNgan)}</span>` +
+      `<span class="dem">${soCo}/${c.bai.length}</span></summary><ul>` +
+      loc.map(b => veBai(b)).join("") + `</ul>`;
+    khung.appendChild(d);
+  });
+  if (!khung.children.length) khung.innerHTML = "<p>Không tìm thấy bài phù hợp.</p>";
+  khung.querySelectorAll(".sao").forEach(n => n.onclick = e => { e.preventDefault(); e.stopPropagation(); chep(n.dataset.f); });
+}
+
+function veBai(b){
+  const t = trangThai[b.file] || {};
+  const cls = b.ontap ? "ontap" : "";
+  let gv = "";
+  if (cheDoGV) {
+    const nhan = trangThai.__dang && !(b.file in trangThai) ? `<span class="tt chua">…đang kiểm tra</span>`
+      : !b.file ? `<span class="tt chua">chưa đặt tên file</span>`
+      : t.sai ? `<span class="tt sai">⚠️ Sai tên: ${esc(t.that)}</span>`
+      : t.co ? `<span class="tt co">✅ Đã nạp</span>` : `<span class="tt chua">⏳ Chưa nạp</span>`;
+    gv = `<span class="tep">Tên file: <b>${esc(b.file||"—")}</b>${b.file?`<button class="sao" data-f="${esc(b.file)}" title="Chép tên file">📋</button>`:""} ${nhan}</span>`;
+  }
+  if (t.co) return `<li class="${cls}"><a href="${esc(t.that)}"><span>${esc(b.ten)}${gv}</span><span class="nhan">Học ngay</span></a></li>`;
+  return `<li class="${cls}"><span><span>${esc(b.ten)}${gv}</span><span class="nhan">Sắp có</span></span></li>`;
+}
+
+function chep(f){
+  (navigator.clipboard ? navigator.clipboard.writeText(f) : Promise.reject()).then(
+    () => bao("Đã chép tên file: " + f), () => { prompt("Chép tên file này:", f); });
+}
+
+/* ---------------- Chế độ giáo viên ---------------- */
+function batGV(bat){
+  cheDoGV = bat; document.body.classList.toggle("che-do-gv", bat);
+  if (bat) { $("nutNap").href = diaChiNap(); window.scrollTo(0,0); }
+  else { $("suaMuc").classList.remove("mo"); }
+  ve();
+}
+$("vaoGV").onclick = () => batGV(true);
+$("nutThoat").onclick = () => batGV(false);
+$("nutKiemTra").onclick = () => { for (const k in trangThai) delete trangThai[k]; kiemTraTatCa(); bao("Đang kiểm tra lại các file…"); };
+$("nutSua").onclick = () => { banSua = JSON.parse(JSON.stringify(MON)); $("suaMuc").classList.add("mo"); veSua(); };
+$("huySua").onclick = () => { banSua = null; $("suaMuc").classList.remove("mo"); };
+
+function veSua(){
+  const h = [];
+  banSua.forEach((m, mi) => {
+    h.push(`<div class="khoi"><div class="hang"><b>Môn:</b>
+      <input type="text" class="h" data-p="${mi}" data-k="ten" value="${esc(m.ten)}" placeholder="Tên ngắn trên thẻ">
+      <input type="text" class="r" data-p="${mi}" data-k="sach" value="${esc(m.sach)}" placeholder="Bộ sách / mô tả">
+      <button class="x" data-xoa="${mi}" title="Xoá môn">✕ Xoá môn</button></div>`);
+    m.nhom.forEach((n, ni) => {
+      h.push(`<div class="khoi"><div class="hang"><b>Chương/Chủ đề:</b>
+        <input type="text" class="h" data-p="${mi}.${ni}" data-k="hk" value="${esc(n.hk)}" placeholder="Học kì (có thể bỏ trống)">
+        <input type="text" class="r" data-p="${mi}.${ni}" data-k="ten" value="${esc(n.ten)}" placeholder="Tên chương / nhóm chủ đề">
+        <button data-len="${mi}.${ni}" title="Đưa lên">↑</button>
+        <button class="x" data-xoa="${mi}.${ni}" title="Xoá cả nhóm">✕</button></div>`);
+      n.bai.forEach((b, bi) => {
+        h.push(`<div class="hang">&nbsp;&nbsp;•
+          <input type="text" class="r" data-p="${mi}.${ni}.${bi}" data-k="ten" value="${esc(b.ten)}" placeholder="Tên bài">
+          <input type="text" class="f" data-p="${mi}.${ni}.${bi}" data-k="file" value="${esc(b.file)}" placeholder="baiNN.html">
+          <button data-len="${mi}.${ni}.${bi}" title="Đưa lên">↑</button>
+          <button class="x" data-xoa="${mi}.${ni}.${bi}" title="Xoá bài">✕</button></div>`);
+      });
+      h.push(`<button class="nut xam" data-them="${mi}.${ni}">＋ Thêm bài / chủ đề vào nhóm này</button></div>`);
+    });
+    h.push(`<button class="nut xam" data-themnhom="${mi}">＋ Thêm chương / nhóm chủ đề</button></div>`);
+  });
+  $("khungSua").innerHTML = h.join("");
+  const lay = p => { const s = p.split(".").map(Number); let o = banSua[s[0]]; if (s.length>1) o = o.nhom[s[1]]; if (s.length>2) o = o.bai[s[2]]; return o; };
+  const ds = p => { const s = p.split(".").map(Number); return s.length===1 ? [banSua, s[0]] : s.length===2 ? [banSua[s[0]].nhom, s[1]] : [banSua[s[0]].nhom[s[1]].bai, s[2]]; };
+  $("khungSua").querySelectorAll("input").forEach(i => {
+    i.oninput = () => { lay(i.dataset.p)[i.dataset.k] = i.value; };
+    if (i.dataset.k === "file") i.onchange = () => { const c = chuanTen(i.value); i.value = c; lay(i.dataset.p).file = c; };
+  });
+  $("khungSua").querySelectorAll("[data-xoa]").forEach(b => b.onclick = () => {
+    if (!confirm("Xoá mục này khỏi mục lục? (File bài giảng trên GitHub không bị xoá)")) return;
+    const [mang, i] = ds(b.dataset.xoa); mang.splice(i,1); veSua(); });
+  $("khungSua").querySelectorAll("[data-len]").forEach(b => b.onclick = () => {
+    const [mang, i] = ds(b.dataset.len); if (i>0) { [mang[i-1], mang[i]] = [mang[i], mang[i-1]]; veSua(); } });
+  $("khungSua").querySelectorAll("[data-them]").forEach(b => b.onclick = () => {
+    const [mi, ni] = b.dataset.them.split(".").map(Number); banSua[mi].nhom[ni].bai.push({ ten:"", file:"" }); veSua(); });
+  $("khungSua").querySelectorAll("[data-themnhom]").forEach(b => b.onclick = () => {
+    banSua[+b.dataset.themnhom].nhom.push({ hk:"", ten:"", bai:[{ ten:"", file:"" }] }); veSua(); });
+}
+$("themMon").onclick = () => { banSua.push({ ma:"mon"+(banSua.length+1), ten:"Môn mới", sach:"", nhom:[{ hk:"", ten:"", bai:[{ ten:"", file:"" }] }] }); veSua(); };
+
+function kiemLoi(){
+  const loi = [], thay = new Set();
+  banSua.forEach(m => {
+    if (!m.ten.trim()) loi.push("Có môn chưa có tên.");
+    if (!m.ma) m.ma = boDau(m.ten).replace(/[^a-z0-9]+/g,"");
+    m.nhom.forEach(n => {
+      if (!n.ten.trim()) loi.push(`Môn “${m.ten}”: có chương/nhóm chưa có tên.`);
+      n.bai = n.bai.filter(b => b.ten.trim() || b.file.trim());
+      n.bai.forEach(b => {
+        b.ten = b.ten.trim(); b.file = chuanTen(b.file);
+        if (!b.ten) loi.push(`Có bài chưa có tên (file ${b.file}).`);
+        if (b.file && b.file.toLowerCase() === "index.html") loi.push("Không được đặt tên bài là index.html.");
+        if (b.file) { if (thay.has(b.file)) loi.push(`Tên file “${b.file}” bị trùng ở 2 bài.`); thay.add(b.file); }
+        if (!b.ontap) delete b.ontap;
+      });
+    });
+  });
+  return loi;
+}
+
+$("taiIndex").onclick = async () => {
+  const loi = kiemLoi();
+  if (loi.length) { alert("Cần sửa trước khi tải:\n• " + [...new Set(loi)].join("\n• ")); veSua(); return; }
+  let goc;
+  try { const r = await fetch(location.pathname.replace(/[^\/]*$/,"") + "index.html", { cache:"no-store" }); goc = await r.text(); }
+  catch(e) { alert("Hãy mở trang này trên GitHub Pages (có Internet) rồi thử lại."); return; }
+  const A = "/*==MUC_LUC_BAT_DAU==*/", B = "/*==MUC_LUC_KET_THUC==*/";
+  const a = goc.indexOf(A), b = goc.indexOf(B);
+  if (a < 0 || b < a) { alert("Không đọc được index.html gốc. Hãy tải lại trang rồi thử lại."); return; }
+  const duLieu = "const MON = " + JSON.stringify(banSua, null, 2).replace(/</g,"\\u003c") + ";";
+  const moi = goc.slice(0, a + A.length) + "\n" + duLieu + "\n" + goc.slice(b);
+  const url = URL.createObjectURL(new Blob([moi], { type:"text/html" }));
+  const l = document.createElement("a"); l.href = url; l.download = "index.html"; document.body.appendChild(l); l.click(); l.remove();
+  MON.length = 0; banSua.forEach(m => MON.push(m)); banSua = JSON.parse(JSON.stringify(MON));
+  for (const k in trangThai) delete trangThai[k]; kiemTraTatCa(); veSua();
+  bao("Đã tải index.html. Bấm “Mở trang nạp file” và nạp file này lên (ghi đè file cũ).");
+};
+
+/* ---------------- Khởi động ---------------- */
+$("tim").addEventListener("input", ve);
+const theoHash = MON.findIndex(m => "#" + m.ma === location.hash);
+if (theoHash >= 0) monChon = theoHash;
+if (/[?&]gv\b/.test(location.search) || location.hash === "#gv") batGV(true);
+ve();
+kiemTraTatCa();
+</script>
+</body>
+</html>
